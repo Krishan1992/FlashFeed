@@ -1,4 +1,4 @@
-package com.flashfeed.ui.theme
+package com.flashfeed.core.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
