@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.flashfeed.navigation.BottomNavigation
 import com.flashfeed.navigation.NavGraph
+import com.flashfeed.core.presentation.components.AppToolbar
 
 @Composable
 fun MainScreen() {

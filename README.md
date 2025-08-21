@@ -33,10 +33,10 @@ app/
 
 ## Features
 
-- **Home Tab**: Main feed screen
-- **Category Tab**: News categories
-- **Search Tab**: Search functionality
-- **Bookmark Tab**: Saved articles
+- **Home Tab**: Main feed screen with toolbar
+- **Category Tab**: News categories with toolbar
+- **Search Tab**: Search functionality with toolbar
+- **Bookmark Tab**: Saved articles with toolbar
 
 ## Architecture
 
@@ -46,6 +46,7 @@ app/
 - **Navigation Compose**: Type-safe navigation
 - **Hilt**: Dependency injection
 - **Material 3**: Modern Material Design components
+- **Custom Toolbar**: Reusable toolbar component across all screens
 
 ## Setup
 
