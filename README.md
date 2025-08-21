@@ -10,13 +10,25 @@ The project follows a single base module structure with Clean Architecture:
 app/
 ├── src/main/java/com/flashfeed/
 │   ├── core/                    # Core functionality, DI, utilities
+│   │   └── presentation/        # Main presentation layer
 │   ├── features/                # Feature modules
 │   │   ├── home/               # Home feature
+│   │   │   └── presentation/
+│   │   │       ├── navigation/ # Home navigation
+│   │   │       └── HomeScreen.kt
 │   │   ├── categories/         # Categories feature
+│   │   │   └── presentation/
+│   │   │       ├── navigation/ # Category navigation
+│   │   │       └── CategoryScreen.kt
 │   │   ├── search/             # Search feature
+│   │   │   └── presentation/
+│   │   │       ├── navigation/ # Search navigation
+│   │   │       └── SearchScreen.kt
 │   │   └── bookmarks/          # Bookmarks feature
-│   ├── navigation/              # Navigation components
-│   └── presentation/            # Main presentation layer
+│   │       └── presentation/
+│   │           ├── navigation/ # Bookmark navigation
+│   │           └── BookmarkScreen.kt
+│   └── navigation/              # Main navigation components
 ```
 
 ## Features
@@ -62,3 +74,13 @@ The app uses bottom navigation with 4 main tabs:
 - Bookmark
 
 Each tab is implemented as a separate feature module following Clean Architecture principles.
+
+### Navigation Structure
+
+Each feature has its own navigation file located at:
+- `features/home/presentation/navigation/HomeNavigation.kt`
+- `features/categories/presentation/navigation/CategoryNavigation.kt`
+- `features/search/presentation/navigation/SearchNavigation.kt`
+- `features/bookmarks/presentation/navigation/BookmarkNavigation.kt`
+
+The main navigation graph (`navigation/NavGraph.kt`) includes all feature navigation graphs, providing a modular and scalable navigation architecture.

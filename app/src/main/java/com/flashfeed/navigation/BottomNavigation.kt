@@ -13,6 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.flashfeed.features.bookmarks.presentation.navigation.BookmarkRoutes
+import com.flashfeed.features.categories.presentation.navigation.CategoryRoutes
+import com.flashfeed.features.home.presentation.navigation.HomeRoutes
+import com.flashfeed.features.search.presentation.navigation.SearchRoutes
 
 sealed class BottomNavItem(
     val route: String,
@@ -20,25 +24,25 @@ sealed class BottomNavItem(
     val icon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
     object Home : BottomNavItem(
-        route = "home",
+        route = HomeRoutes.HOME_GRAPH,
         title = "Home",
         icon = Icons.Default.Home
     )
     
     object Category : BottomNavItem(
-        route = "category",
+        route = CategoryRoutes.CATEGORY_GRAPH,
         title = "Category",
         icon = Icons.Default.AccountBox
     )
     
     object Search : BottomNavItem(
-        route = "search",
+        route = SearchRoutes.SEARCH_GRAPH,
         title = "Search",
         icon = Icons.Default.Search
     )
     
     object Bookmark : BottomNavItem(
-        route = "bookmark",
+        route = BookmarkRoutes.BOOKMARK_GRAPH,
         title = "Bookmark",
         icon = Icons.Default.Favorite
     )
@@ -61,11 +65,14 @@ fun BottomNavigation(navController: NavController) {
             NavigationBarItem(
                 icon = { Icon(item.icon, contentDescription = item.title) },
                 label = { Text(text = item.title) },
-                selected = currentRoute == item.route,
+                selected = currentRoute?.startsWith(item.route) == true,
                 onClick = {
                     navController.navigate(item.route) {
-                        popUpTo(navController.graph.startDestinationId)
+                        popUpTo(navController.graph.startDestinationId) {
+                            saveState = true
+                        }
                         launchSingleTop = true
+                        restoreState = true
                     }
                 }
             )

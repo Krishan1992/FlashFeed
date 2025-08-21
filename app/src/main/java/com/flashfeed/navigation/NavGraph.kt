@@ -5,32 +5,22 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.flashfeed.features.bookmarks.presentation.BookmarkScreen
-import com.flashfeed.features.categories.presentation.CategoryScreen
-import com.flashfeed.features.home.presentation.HomeScreen
-import com.flashfeed.features.search.presentation.SearchScreen
+import com.flashfeed.features.bookmarks.presentation.navigation.bookmarkGraph
+import com.flashfeed.features.categories.presentation.navigation.categoryGraph
+import com.flashfeed.features.home.presentation.navigation.homeGraph
+import com.flashfeed.features.home.presentation.navigation.HomeRoutes
+import com.flashfeed.features.search.presentation.navigation.searchGraph
 
 @Composable
 fun NavGraph(navController: NavHostController, modifier: Modifier = Modifier) {
     NavHost(
         navController = navController,
-        startDestination = BottomNavItem.Home.route,
+        startDestination = HomeRoutes.HOME_GRAPH,
         modifier = modifier
     ) {
-        composable(BottomNavItem.Home.route) {
-            HomeScreen()
-        }
-        
-        composable(BottomNavItem.Category.route) {
-            CategoryScreen()
-        }
-        
-        composable(BottomNavItem.Search.route) {
-            SearchScreen()
-        }
-        
-        composable(BottomNavItem.Bookmark.route) {
-            BookmarkScreen()
-        }
+        homeGraph(navController)
+        categoryGraph(navController)
+        searchGraph(navController)
+        bookmarkGraph(navController)
     }
 }
