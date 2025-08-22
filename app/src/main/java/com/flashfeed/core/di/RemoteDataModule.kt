@@ -1,6 +1,7 @@
-package com.flashfeed.core.data.remote
+package com.flashfeed.core.di
 
 import androidx.compose.runtime.Stable
+import com.flashfeed.core.data.remote.NewsApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -34,7 +35,7 @@ object RemoteDataModule {
     }
 
     @Provides
-    fun provideBaseUrlApiUrl(): String = "https://newsapi.org/v2/"
+    fun provideBaseUrlApiUrl(): String = "https://newsapi.org/"
 
     @Provides
     @Singleton
@@ -43,7 +44,9 @@ object RemoteDataModule {
         authInterceptor: AuthInterceptor,
     ): OkHttpClient =
         OkHttpClient.Builder()
-            .addInterceptor(httpLoggingInterceptor).build()
+            .addInterceptor(authInterceptor)
+            .addInterceptor(httpLoggingInterceptor)
+            .build()
 
     @Singleton
     @Provides
@@ -55,7 +58,11 @@ object RemoteDataModule {
         setLevel(HttpLoggingInterceptor.Level.BASIC)
     }
 
-
+    @Provides
+    @Singleton
+    fun provideNewsApiService(retrofit: Retrofit): NewsApiService {
+        return retrofit.create(NewsApiService::class.java)
+    }
 }
 
 @Stable

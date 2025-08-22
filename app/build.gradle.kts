@@ -75,6 +75,8 @@ dependencies {
     // Hilt ViewModel for Compose
     implementation(libs.androidx.hilt.navigation.compose)
 
+    // Coil for image loading
+    implementation(libs.coil.compose)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
