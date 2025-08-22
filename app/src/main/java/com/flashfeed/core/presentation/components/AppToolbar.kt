@@ -42,7 +42,6 @@ fun AppToolbar(
     onBackClick: (() -> Unit)? = null,
     navController: NavController? = null
 ) {
-    var showDropdownMenu by remember { mutableStateOf(false) }
     
     Column(
         modifier = Modifier
