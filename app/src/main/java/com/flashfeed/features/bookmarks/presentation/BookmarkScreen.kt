@@ -19,10 +19,6 @@ fun BookmarkScreen() {
         topBar = {
             AppToolbar(
                 title = "Bookmarks",
-                showMenu = true,
-                onMenuClick = {
-                    // Handle bookmark menu click
-                }
             )
         }
     ) { innerPadding ->

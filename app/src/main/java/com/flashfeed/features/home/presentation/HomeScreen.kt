@@ -19,10 +19,6 @@ fun HomeScreen() {
         topBar = {
             AppToolbar(
                 title = "Home",
-                showMenu = true,
-                onMenuClick = {
-                    // Handle home menu click
-                }
             )
         }
     ) { innerPadding ->

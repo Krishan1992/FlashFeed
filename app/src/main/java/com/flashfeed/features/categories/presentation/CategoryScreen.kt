@@ -19,10 +19,6 @@ fun CategoryScreen() {
         topBar = {
             AppToolbar(
                 title = "Categories",
-                showMenu = true,
-                onMenuClick = {
-                    // Handle category menu click
-                }
             )
         }
     ) { innerPadding ->

@@ -19,10 +19,6 @@ fun SearchScreen() {
         topBar = {
             AppToolbar(
                 title = "Search",
-                showMenu = true,
-                onMenuClick = {
-                    // Handle search menu click
-                }
             )
         }
     ) { innerPadding ->
