@@ -8,11 +8,11 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.flashfeed.core.presentation.theme.LabelMediumText
 import com.flashfeed.features.bookmarks.presentation.navigation.BookmarkRoutes
 import com.flashfeed.features.categories.presentation.navigation.CategoryRoutes
 import com.flashfeed.features.home.presentation.navigation.HomeRoutes
@@ -64,7 +64,12 @@ fun BottomNavigation(navController: NavController) {
         items.forEach { item ->
             NavigationBarItem(
                 icon = { Icon(item.icon, contentDescription = item.title) },
-                label = { Text(text = item.title) },
+                label = { 
+                    LabelMediumText(
+                        text = item.title,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                },
                 selected = currentRoute?.startsWith(item.route) == true,
                 onClick = {
                     navController.navigate(item.route) {
