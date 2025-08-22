@@ -2,7 +2,7 @@ package com.flashfeed.features.home.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.flashfeed.core.data.model.Article
+import com.flashfeed.core.domain.model.Article
 import com.flashfeed.features.home.domain.usecase.GetHomeNewsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,9 +28,9 @@ class HomeViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(isLoading = true)
             
             getHomeNewsUseCase().fold(
-                onSuccess = { response ->
+                onSuccess = { articles ->
                     _uiState.value = _uiState.value.copy(
-                        articles = response.articles,
+                        articles = articles,
                         isLoading = false,
                         error = null
                     )

@@ -2,7 +2,7 @@ package com.flashfeed.features.search.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.flashfeed.core.data.model.Article
+import com.flashfeed.core.domain.model.Article
 import com.flashfeed.features.search.domain.usecase.GetSearchNewsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,9 +24,9 @@ class SearchViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             
             getSearchNewsUseCase(query).fold(
-                onSuccess = { response ->
+                onSuccess = { articles ->
                     _uiState.value = _uiState.value.copy(
-                        articles = response.articles,
+                        articles = articles,
                         isLoading = false,
                         error = null
                     )

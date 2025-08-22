@@ -10,9 +10,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.flashfeed.core.data.model.Article
-import java.text.SimpleDateFormat
-import java.util.*
+import com.flashfeed.core.domain.model.Article
 
 @Composable
 fun NewsCard(article: Article) {
@@ -24,7 +22,7 @@ fun NewsCard(article: Article) {
             modifier = Modifier.padding(16.dp)
         ) {
             // Article image
-            article.urlToImage?.let { imageUrl ->
+            article.imageUrl?.let { imageUrl ->
                 AsyncImage(
                     model = imageUrl,
                     contentDescription = article.title,
@@ -71,41 +69,32 @@ fun NewsCard(article: Article) {
                     )
                 }
                 
-                article.publishedAt.let { publishedAt ->
-                    Text(
-                        text = formatDate(publishedAt),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = article.formattedDate,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
 }
 
-private fun formatDate(dateString: String): String {
-    return try {
-        val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
-        val outputFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-        val date = inputFormat.parse(dateString)
-        outputFormat.format(date ?: Date())
-    } catch (e: Exception) {
-        dateString
-    }
-}
+
 
 @Preview(showBackground = true)
 @Composable
 fun NewsCardPreview() {
     val sampleArticle = Article(
-        source = com.flashfeed.core.data.model.Source(id = "tech-crunch", name = "TechCrunch"),
-        author = "John Doe",
+        id = "1",
         title = "Breaking News: Revolutionary AI Technology Changes Everything",
         description = "A groundbreaking artificial intelligence breakthrough has been announced that promises to revolutionize multiple industries. This new technology could transform how we work, live, and interact with machines.",
+        content = "The full article content would go here...",
+        author = "John Doe",
+        sourceName = "TechCrunch",
         url = "https://example.com/article",
-        urlToImage = "https://imageio.forbes.com/specials-images/imageserve/68659b91bb13dae22592d671/0x0.jpg?format=jpg&height=400&width=400&fit=bounds",
+        imageUrl = "https://imageio.forbes.com/specials-images/imageserve/68659b91bb13dae22592d671/0x0.jpg?format=jpg&height=400&width=400&fit=bounds",
         publishedAt = "2024-01-15T10:30:00Z",
-        content = "The full article content would go here..."
+        formattedDate = "Jan 15, 2024"
     )
     
     NewsCard(article = sampleArticle)
