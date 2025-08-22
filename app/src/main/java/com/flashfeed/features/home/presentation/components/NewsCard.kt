@@ -10,7 +10,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.flashfeed.core.domain.model.Article
+import com.flashfeed.core.news.domain.model.Article
 
 @Composable
 fun NewsCard(article: Article) {

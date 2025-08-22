@@ -1,9 +1,9 @@
-package com.flashfeed.core.data.repository
+package com.flashfeed.core.news.data.repository
 
-import com.flashfeed.core.data.remote.NewsApiService
-import com.flashfeed.core.domain.repository.NewsRepository
-import com.flashfeed.core.data.mapper.toDomain
-import com.flashfeed.core.domain.model.Article
+import com.flashfeed.core.news.data.remote.NewsApiService
+import com.flashfeed.core.news.domain.repository.NewsRepository
+import com.flashfeed.core.news.data.mapper.toDomain
+import com.flashfeed.core.news.domain.model.Article
 import javax.inject.Inject
 
 class NewsRepositoryImpl @Inject constructor(

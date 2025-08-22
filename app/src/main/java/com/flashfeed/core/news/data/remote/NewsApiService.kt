@@ -1,6 +1,6 @@
-package com.flashfeed.core.data.remote
+package com.flashfeed.core.news.data.remote
 
-import com.flashfeed.core.data.model.NewsApiResponse
+import com.flashfeed.core.news.data.model.NewsApiResponse
 import retrofit2.http.GET
 import retrofit2.http.Query
 

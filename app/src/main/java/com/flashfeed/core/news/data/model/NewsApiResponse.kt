@@ -1,4 +1,4 @@
-package com.flashfeed.core.data.model
+package com.flashfeed.core.news.data.model
 
 import com.google.gson.annotations.SerializedName
 

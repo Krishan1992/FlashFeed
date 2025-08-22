@@ -1,7 +1,7 @@
 package com.flashfeed.features.search.domain.usecase
 
-import com.flashfeed.core.domain.model.Article
-import com.flashfeed.core.domain.usecase.GetNewsUseCase
+import com.flashfeed.core.news.domain.model.Article
+import com.flashfeed.core.news.domain.usecase.GetNewsUseCase
 import javax.inject.Inject
 
 class GetSearchNewsUseCase @Inject constructor(

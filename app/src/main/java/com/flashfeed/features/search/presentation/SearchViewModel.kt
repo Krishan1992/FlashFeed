@@ -2,7 +2,7 @@ package com.flashfeed.features.search.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.flashfeed.core.domain.model.Article
+import com.flashfeed.core.news.domain.model.Article
 import com.flashfeed.features.search.domain.usecase.GetSearchNewsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

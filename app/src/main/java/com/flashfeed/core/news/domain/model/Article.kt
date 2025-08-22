@@ -1,4 +1,4 @@
-package com.flashfeed.core.domain.model
+package com.flashfeed.core.news.domain.model
 
 data class Article(
     val id: String,

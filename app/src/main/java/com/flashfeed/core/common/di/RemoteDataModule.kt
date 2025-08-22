@@ -1,7 +1,7 @@
-package com.flashfeed.core.di
+package com.flashfeed.core.common.di
 
 import androidx.compose.runtime.Stable
-import com.flashfeed.core.data.remote.NewsApiService
+import com.flashfeed.core.news.data.remote.NewsApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

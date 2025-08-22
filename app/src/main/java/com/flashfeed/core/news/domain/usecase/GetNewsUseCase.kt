@@ -1,7 +1,7 @@
-package com.flashfeed.core.domain.usecase
+package com.flashfeed.core.news.domain.usecase
 
-import com.flashfeed.core.domain.model.Article
-import com.flashfeed.core.domain.repository.NewsRepository
+import com.flashfeed.core.news.domain.model.Article
+import com.flashfeed.core.news.domain.repository.NewsRepository
 import javax.inject.Inject
 
 class GetNewsUseCase @Inject constructor(

@@ -1,7 +1,7 @@
-package com.flashfeed.core.data.mapper
+package com.flashfeed.core.news.data.mapper
 
-import com.flashfeed.core.data.model.Article as DataArticle
-import com.flashfeed.core.domain.model.Article as DomainArticle
+import com.flashfeed.core.news.data.model.Article as DataArticle
+import com.flashfeed.core.news.domain.model.Article as DomainArticle
 import java.text.SimpleDateFormat
 import java.util.*
 
