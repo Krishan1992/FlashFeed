@@ -11,8 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.flashfeed.core.presentation.components.AppToolbar
-import com.flashfeed.core.presentation.theme.HeadlineSmallText
+import com.flashfeed.core.common.presentation.components.AppToolbar
+import com.flashfeed.core.common.presentation.theme.HeadlineSmallText
 import com.flashfeed.features.home.presentation.components.NewsCard
 
 @Composable

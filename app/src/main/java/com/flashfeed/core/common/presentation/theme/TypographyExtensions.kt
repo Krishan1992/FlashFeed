@@ -1,4 +1,4 @@
-package com.flashfeed.core.presentation.theme
+package com.flashfeed.core.common.presentation.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

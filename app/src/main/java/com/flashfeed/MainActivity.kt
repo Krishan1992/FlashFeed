@@ -9,8 +9,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.flashfeed.core.presentation.theme.FlashFeedTheme
-import com.flashfeed.core.presentation.MainScreen
+import com.flashfeed.core.common.presentation.theme.FlashFeedTheme
+import com.flashfeed.core.common.presentation.MainScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

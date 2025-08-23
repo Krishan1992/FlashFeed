@@ -1,4 +1,4 @@
-package com.flashfeed.core.presentation.theme
+package com.flashfeed.core.common.presentation.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
