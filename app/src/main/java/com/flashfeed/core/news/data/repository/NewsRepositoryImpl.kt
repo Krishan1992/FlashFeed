@@ -27,6 +27,7 @@ class NewsRepositoryImpl @Inject constructor(
     override fun getPagedNews(query: String): Flow<PagingData<Article>> {
         return Pager(
             config = PagingConfig(
+                initialLoadSize = 20,
                 pageSize = 20,
                 enablePlaceholders = false,
                 prefetchDistance = 5

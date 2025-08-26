@@ -75,6 +75,10 @@ fun BottomNavigation(navController: NavController) {
                 selected = currentRoute?.startsWith(item.route) == true,
                 onClick = {
                     navController.navigate(item.route) {
+                       /* popUpTo(navController.graph.startDestinationId) {
+                            inclusive = false
+                        }
+                        launchSingleTop = true*/
                         popUpTo(navController.graph.findStartDestination().id) {
                             saveState = true
                         }
