@@ -78,6 +78,10 @@ dependencies {
     // Coil for image loading
     implementation(libs.coil.compose)
 
+    // Paging 3
+    implementation(libs.paging.runtime)
+    implementation(libs.paging.compose)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
