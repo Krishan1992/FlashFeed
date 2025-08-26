@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.flashfeed.core.common.presentation.theme.LabelMediumText
 import com.flashfeed.features.bookmarks.presentation.navigation.BookmarkRoutes
@@ -74,10 +75,11 @@ fun BottomNavigation(navController: NavController) {
                 selected = currentRoute?.startsWith(item.route) == true,
                 onClick = {
                     navController.navigate(item.route) {
-                        popUpTo(navController.graph.startDestinationId) {
-                            inclusive = false
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
                         }
                         launchSingleTop = true
+                        restoreState = true
                     }
                 }
             )
