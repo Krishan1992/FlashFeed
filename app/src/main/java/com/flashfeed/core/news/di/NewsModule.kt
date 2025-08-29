@@ -2,7 +2,7 @@ package com.flashfeed.core.news.di
 
 import com.flashfeed.core.news.data.repository.NewsRepositoryImpl
 import com.flashfeed.core.news.domain.repository.NewsRepository
-import com.flashfeed.core.news.data.strategy.OfflineFirstStrategy
+import com.flashfeed.core.news.data.strategy.HybridNewsStrategy
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -27,7 +27,7 @@ object NewsStrategyModule {
     
     @Provides
     @Singleton
-    fun provideOfflineFirstStrategy(
-        offlineFirstStrategy: OfflineFirstStrategy
-    ): OfflineFirstStrategy = offlineFirstStrategy
+    fun provideHybridNewsStrategy(
+        hybridNewsStrategy: HybridNewsStrategy
+    ): HybridNewsStrategy = hybridNewsStrategy
 }
