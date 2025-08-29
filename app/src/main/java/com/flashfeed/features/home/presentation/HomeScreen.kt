@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -23,11 +24,21 @@ import com.flashfeed.core.news.domain.model.Article
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
-    val isLoading by viewModel.isLoading.collectAsState()
-    val error by viewModel.error.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
     
+    // Collect pagedNews from the ViewModel's Flow
     val lazyPagingItems: LazyPagingItems<Article> = 
         viewModel.pagedNews.collectAsLazyPagingItems()
+
+    // Update ViewModel with paging load states
+    LaunchedEffect(lazyPagingItems.loadState) {
+        viewModel.updateLoadStates(
+            LoadStates(
+                refresh = lazyPagingItems.loadState.refresh,
+                append = lazyPagingItems.loadState.append
+            )
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -37,7 +48,7 @@ fun HomeScreen(
         }
     ) { innerPadding ->
         when {
-            isLoading && lazyPagingItems.itemCount == 0 -> {
+            uiState.showInitialLoading -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -47,7 +58,7 @@ fun HomeScreen(
                     CircularProgressIndicator()
                 }
             }
-            error != null && lazyPagingItems.itemCount == 0 -> {
+            uiState.showRefreshError -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -59,7 +70,7 @@ fun HomeScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        HeadlineSmallText(text = "Error: $error")
+                        HeadlineSmallText(text = "Error: ${uiState.refreshError}")
                         Button(onClick = { viewModel.refreshNews() }) {
                             Text("Retry")
                         }
@@ -86,71 +97,35 @@ fun HomeScreen(
                     }
                     
                     // Show loading indicator at the bottom when loading more items
-                    lazyPagingItems.apply {
-                        when {
-                            loadState.refresh is LoadState.Loading -> {
-                                item {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        CircularProgressIndicator()
-                                    }
-                                }
+                    if (uiState.isAppending) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
                             }
-                            loadState.append is LoadState.Loading -> {
-                                item {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        CircularProgressIndicator()
-                                    }
-                                }
-                            }
-                            loadState.refresh is LoadState.Error -> {
-                                item {
-                                    val errorState = loadState.refresh as LoadState.Error
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                                        ) {
-                                            HeadlineSmallText(text = "Error: ${errorState.error.message}")
-                                            Button(onClick = { lazyPagingItems.refresh() }) {
-                                                Text("Retry")
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            loadState.append is LoadState.Error -> {
-                                item {
-                                    val errorState = loadState.append as LoadState.Error
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                                        ) {
-                                            HeadlineSmallText(text = "Error loading more: ${errorState.error.message}")
-                                            Button(onClick = { lazyPagingItems.refresh() }) {
-                                                Text("Retry")
-                                            }
-                                        }
+                        }
+                    }
+                    
+                    // Show append error if any
+                    if (uiState.showAppendError) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    HeadlineSmallText(text = "Error loading more: ${uiState.appendError}")
+                                    Button(onClick = { lazyPagingItems.refresh() }) {
+                                        Text("Retry")
                                     }
                                 }
                             }
