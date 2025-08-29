@@ -88,7 +88,7 @@ fun HomeScreen(
                 ) {
                     items(
                         count = lazyPagingItems.itemCount,
-                        key = lazyPagingItems.itemKey { it.url }
+                        key = lazyPagingItems.itemKey { it.id }
                     ) { index ->
                         val article = lazyPagingItems[index]
                         article?.let { 
