@@ -15,4 +15,5 @@ abstract class NewsModule {
     abstract fun bindNewsRepository(
         newsRepositoryImpl: NewsRepositoryImpl
     ): NewsRepository
+
 }
