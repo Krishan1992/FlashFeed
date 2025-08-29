@@ -7,4 +7,12 @@ import kotlinx.coroutines.flow.Flow
 interface NewsRepository {
     suspend fun getNews(query: String): Result<List<Article>>
     fun getPagedNews(query: String): Flow<PagingData<Article>>
+    
+    // Offline support methods
+    suspend fun getNewsFromLocal(query: String): Result<List<Article>>
+    suspend fun saveNewsToLocal(articles: List<Article>, query: String)
+    suspend fun clearLocalCache()
+    suspend fun isOfflineMode(): Boolean
+    suspend fun getLastSyncTime(query: String): Long?
+    suspend fun isDataFresh(query: String, maxAgeHours: Int = 1): Boolean
 }
