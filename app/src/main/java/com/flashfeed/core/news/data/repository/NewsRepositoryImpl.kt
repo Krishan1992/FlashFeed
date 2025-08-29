@@ -22,31 +22,6 @@ class NewsRepositoryImpl @Inject constructor(
     private val hybridNewsStrategy: HybridNewsStrategy
 ) : NewsRepository {
     
-    override suspend fun getNews(query: String): Result<List<Article>> {
-        return try {
-            // 🎯 Use HybridNewsStrategy for smart caching (page 1 only)
-            val result = hybridNewsStrategy.getPagedNews(
-                query = query,
-                page = 1,
-                pageSize = 20,
-                networkCall = {
-                    val response = apiService.getNews(query)
-                    response.articles.map { it.toDomain() }
-                }
-            )
-            
-            result
-        } catch (e: Exception) {
-            // If strategy fails, fallback to direct local query
-            val localArticles = getNewsFromLocal(query)
-            if (localArticles.isSuccess && localArticles.getOrNull()?.isNotEmpty() == true) {
-                localArticles
-            } else {
-                Result.failure(e)
-            }
-        }
-    }
-
     override fun getPagedNews(query: String): Flow<PagingData<Article>> {
         return Pager(
             config = PagingConfig(
@@ -166,7 +141,7 @@ class NewsRepositoryImpl @Inject constructor(
         }
     }
     
-    // 🎯 NEW: Get real-time data updates from strategy
+    // �� NEW: Get real-time data updates from strategy
     fun getFreshDataUpdates() = hybridNewsStrategy.freshDataUpdates
     
     // 🎯 NEW: Check if page 1 data is fresh (strategy-specific)

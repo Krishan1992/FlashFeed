@@ -1,18 +1,15 @@
 package com.flashfeed.features.search.domain.usecase
 
+import androidx.paging.PagingData
 import com.flashfeed.core.news.domain.model.Article
-import com.flashfeed.core.news.domain.usecase.GetNewsUseCase
+import com.flashfeed.core.news.domain.repository.NewsRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class GetSearchNewsUseCase @Inject constructor(
-    private val getNewsUseCase: GetNewsUseCase
+    private val newsRepository: NewsRepository
 ) {
-    suspend operator fun invoke(query: String): Result<List<Article>> {
-        // Search-specific business logic: validate query, apply filters
-        return if (query.isNotBlank() && query.length >= 2) {
-            getNewsUseCase(query.trim())
-        } else {
-            Result.failure(IllegalArgumentException("Search query must be at least 2 characters long"))
-        }
+    operator fun invoke(query: String): Flow<PagingData<Article>> {
+        return newsRepository.getPagedNews(query.trim())
     }
 }

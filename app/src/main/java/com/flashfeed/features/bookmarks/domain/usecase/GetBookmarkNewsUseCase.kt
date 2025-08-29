@@ -1,15 +1,17 @@
 package com.flashfeed.features.bookmarks.domain.usecase
 
+import androidx.paging.PagingData
 import com.flashfeed.core.news.domain.model.Article
-import com.flashfeed.core.news.domain.usecase.GetNewsUseCase
+import com.flashfeed.core.news.domain.repository.NewsRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class GetBookmarkNewsUseCase @Inject constructor(
-    private val getNewsUseCase: GetNewsUseCase
+    private val newsRepository: NewsRepository
 ) {
-    suspend operator fun invoke(query: String = "bookmark"): Result<List<Article>> {
+    operator fun invoke(query: String = "bookmark"): Flow<PagingData<Article>> {
         // Bookmark-specific business logic: could fetch fresh data for bookmarked articles
         // or implement a different strategy based on your requirements
-        return getNewsUseCase(query)
+        return newsRepository.getPagedNews(query)
     }
 }

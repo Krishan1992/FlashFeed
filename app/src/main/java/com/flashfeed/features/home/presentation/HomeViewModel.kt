@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.flashfeed.core.news.domain.model.Article
-import com.flashfeed.features.home.domain.usecase.GetHomePagedNewsUseCase
+import com.flashfeed.features.home.domain.usecase.GetHomeNewsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,10 +16,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val getHomePagedNewsUseCase: GetHomePagedNewsUseCase
+    private val getGetHomeNewsUseCase: GetHomeNewsUseCase
 ) : ViewModel() {
 
-    val pagedNews: Flow<PagingData<Article>> = getHomePagedNewsUseCase().cachedIn(viewModelScope)
+    val pagedNews: Flow<PagingData<Article>> = getGetHomeNewsUseCase().cachedIn(viewModelScope)
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()

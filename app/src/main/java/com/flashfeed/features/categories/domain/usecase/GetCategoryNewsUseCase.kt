@@ -1,24 +1,21 @@
 package com.flashfeed.features.categories.domain.usecase
 
+import androidx.paging.PagingData
 import com.flashfeed.core.news.domain.model.Article
-import com.flashfeed.core.news.domain.usecase.GetNewsUseCase
+import com.flashfeed.core.news.domain.repository.NewsRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class GetCategoryNewsUseCase @Inject constructor(
-    private val getNewsUseCase: GetNewsUseCase
+    private val newsRepository: NewsRepository
 ) {
-    suspend operator fun invoke(category: String): Result<List<Article>> {
-        // Category-specific business logic: map category to search query
-        val query = when (category.lowercase()) {
-            "technology" -> "technology"
-            "business" -> "business"
-            "politics" -> "politics"
-            "sports" -> "sports"
-            "entertainment" -> "entertainment"
-            "health" -> "health"
-            "science" -> "science"
-            else -> category // Use the category name as is
+    operator fun invoke(category: String): Flow<PagingData<Article>> {
+        // Category-specific business logic: validate category, apply filters
+        return if (category.isNotBlank()) {
+            newsRepository.getPagedNews(category.trim())
+        } else {
+            // Return empty paged data for invalid categories
+            kotlinx.coroutines.flow.flowOf(androidx.paging.PagingData.empty())
         }
-        return getNewsUseCase(query)
     }
 }

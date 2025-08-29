@@ -2,6 +2,8 @@ package com.flashfeed.features.categories.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.flashfeed.core.news.domain.model.Article
 import com.flashfeed.features.categories.domain.usecase.GetCategoryNewsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,6 +18,9 @@ class CategoryViewModel @Inject constructor(
     private val getCategoryNewsUseCase: GetCategoryNewsUseCase
 ) : ViewModel() {
 
+    private val _pagedNews = MutableStateFlow<PagingData<Article>>(PagingData.empty())
+    val pagedNews: StateFlow<PagingData<Article>> = _pagedNews.asStateFlow()
+
     private val _uiState = MutableStateFlow(CategoryUiState())
     val uiState: StateFlow<CategoryUiState> = _uiState.asStateFlow()
 
@@ -23,22 +28,27 @@ class CategoryViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             
-            getCategoryNewsUseCase(category).fold(
-                onSuccess = { articles ->
+            try {
+                if (category.isNotBlank()) {
+                    val pagedData = getCategoryNewsUseCase(category).cachedIn(viewModelScope)
+                   // _pagedNews.value = pagedData.first()
                     _uiState.value = _uiState.value.copy(
-                        articles = articles,
                         isLoading = false,
                         error = null,
                         currentCategory = category
                     )
-                },
-                onFailure = { exception ->
+                } else {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        error = exception.message ?: "Failed to load category news"
+                        error = "Invalid category"
                     )
                 }
-            )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = e.message ?: "Failed to load category news"
+                )
+            }
         }
     }
 
@@ -50,7 +60,6 @@ class CategoryViewModel @Inject constructor(
 }
 
 data class CategoryUiState(
-    val articles: List<Article> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
     val currentCategory: String? = null
