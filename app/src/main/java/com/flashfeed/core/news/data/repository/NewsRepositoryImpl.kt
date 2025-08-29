@@ -5,6 +5,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.flashfeed.core.news.data.paging.NewsPagingSource
 import com.flashfeed.core.news.data.remote.NewsApiService
+import com.flashfeed.core.news.data.strategy.HybridNewsStrategy
 import com.flashfeed.core.news.domain.repository.NewsRepository
 import com.flashfeed.core.news.data.mapper.toDomain
 import com.flashfeed.core.news.domain.model.Article
@@ -17,21 +18,26 @@ import javax.inject.Inject
 
 class NewsRepositoryImpl @Inject constructor(
     private val apiService: NewsApiService,
-    private val articleDao: ArticleDao
+    private val articleDao: ArticleDao,
+    private val hybridNewsStrategy: HybridNewsStrategy
 ) : NewsRepository {
     
     override suspend fun getNews(query: String): Result<List<Article>> {
         return try {
-            // Try to get fresh data from network
-            val response = apiService.getNews(query)
-            val articles = response.articles.map { it.toDomain() }
+            // 🎯 Use HybridNewsStrategy for smart caching (page 1 only)
+            val result = hybridNewsStrategy.getPagedNews(
+                query = query,
+                page = 1,
+                pageSize = 20,
+                networkCall = {
+                    val response = apiService.getNews(query)
+                    response.articles.map { it.toDomain() }
+                }
+            )
             
-            // Save to local database
-            saveNewsToLocal(articles, query)
-            
-            Result.success(articles)
+            result
         } catch (e: Exception) {
-            // If network fails, try to get from local database
+            // If strategy fails, fallback to direct local query
             val localArticles = getNewsFromLocal(query)
             if (localArticles.isSuccess && localArticles.getOrNull()?.isNotEmpty() == true) {
                 localArticles
@@ -50,15 +56,29 @@ class NewsRepositoryImpl @Inject constructor(
                 prefetchDistance = 5
             ),
             pagingSourceFactory = {
-                NewsPagingSource(apiService, articleDao, query)
+                // 🎯 Pass HybridNewsStrategy to PagingSource for smart pagination
+                NewsPagingSource(apiService, hybridNewsStrategy, query)
             }
         ).flow
     }
     
     override suspend fun getNewsFromLocal(query: String): Result<List<Article>> {
         return try {
-            val localArticles = articleDao.getArticlesByQuery(query).first()
-            Result.success(localArticles.toDomainList())
+            // 🎯 Use strategy's local data access for consistency
+            val localArticles = hybridNewsStrategy.getPagedNews(
+                query = query,
+                page = 1,
+                pageSize = 20,
+                networkCall = { emptyList() } // Force local-only access
+            )
+            
+            if (localArticles.isSuccess) {
+                localArticles
+            } else {
+                // Fallback to direct DAO access
+                val directLocalArticles = articleDao.getArticlesByQuery(query).first()
+                Result.success(directLocalArticles.toDomainList())
+            }
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -66,19 +86,38 @@ class NewsRepositoryImpl @Inject constructor(
     
     override suspend fun saveNewsToLocal(articles: List<Article>, query: String) {
         try {
-            val articleEntities = articles.toEntityList(query)
-            articleDao.insertArticles(articleEntities)
+            // 🎯 Use strategy's save method for page 1 caching
+            if (articles.isNotEmpty()) {
+                hybridNewsStrategy.getPagedNews(
+                    query = query,
+                    page = 1,
+                    pageSize = articles.size,
+                    networkCall = { articles }
+                )
+            }
         } catch (e: Exception) {
-            // Log error but don't fail the operation
-            e.printStackTrace()
+            // Fallback to direct DAO access
+            try {
+                val articleEntities = articles.toEntityList(query)
+                articleDao.insertArticles(articleEntities)
+            } catch (fallbackException: Exception) {
+                // Log error but don't fail the operation
+                fallbackException.printStackTrace()
+            }
         }
     }
     
     override suspend fun clearLocalCache() {
         try {
-            articleDao.deleteAllArticles()
+            // 🎯 Use strategy's cache management
+            hybridNewsStrategy.clearAllCache()
         } catch (e: Exception) {
-            e.printStackTrace()
+            // Fallback to direct DAO access
+            try {
+                articleDao.deleteAllArticles()
+            } catch (fallbackException: Exception) {
+                fallbackException.printStackTrace()
+            }
         }
     }
     
@@ -94,17 +133,57 @@ class NewsRepositoryImpl @Inject constructor(
     
     override suspend fun getLastSyncTime(query: String): Long? {
         return try {
-            articleDao.getLastSyncTime(query)
+            // 🎯 Use strategy's sync time checking
+            if (hybridNewsStrategy.isPage1DataFresh(query, 0)) {
+                hybridNewsStrategy.getCacheStats().let { stats ->
+                    if (stats.queries.contains(query)) {
+                        // Return a recent timestamp if data exists
+                        System.currentTimeMillis()
+                    } else null
+                    }
+            } else null
         } catch (e: Exception) {
-            null
+            // Fallback to direct DAO access
+            try {
+                articleDao.getLastSyncTime(query)
+            } catch (fallbackException: Exception) {
+                null
+            }
         }
     }
     
     override suspend fun isDataFresh(query: String, maxAgeHours: Int): Boolean {
-        val lastSync = getLastSyncTime(query) ?: return false
-        val currentTime = System.currentTimeMillis()
-        val maxAgeMillis = maxAgeHours * 60 * 60 * 1000L
-        
-        return (currentTime - lastSync) < maxAgeMillis
+        return try {
+            // 🎯 Use strategy's freshness checking
+            hybridNewsStrategy.isPage1DataFresh(query, maxAgeHours)
+        } catch (e: Exception) {
+            // Fallback to direct timestamp checking
+            val lastSync = getLastSyncTime(query) ?: return false
+            val currentTime = System.currentTimeMillis()
+            val maxAgeMillis = maxAgeHours * 60 * 60 * 1000L
+            
+            (currentTime - lastSync) < maxAgeMillis
+        }
+    }
+    
+    // 🎯 NEW: Get real-time data updates from strategy
+    fun getFreshDataUpdates() = hybridNewsStrategy.freshDataUpdates
+    
+    // 🎯 NEW: Check if page 1 data is fresh (strategy-specific)
+    suspend fun isPage1DataFresh(query: String, maxAgeHours: Int = 1): Boolean {
+        return hybridNewsStrategy.isPage1DataFresh(query, maxAgeHours)
+    }
+    
+    // 🎯 NEW: Get cache statistics
+    suspend fun getCacheStats() = hybridNewsStrategy.getCacheStats()
+    
+    // 🎯 NEW: Clear cache for specific query
+    suspend fun clearQueryCache(query: String) {
+        hybridNewsStrategy.clearQueryCache(query)
+    }
+    
+    // 🎯 NEW: Clear old cache based on age
+    suspend fun clearOldCache(maxAgeHours: Int = 24) {
+        hybridNewsStrategy.clearOldCache(maxAgeHours)
     }
 }
