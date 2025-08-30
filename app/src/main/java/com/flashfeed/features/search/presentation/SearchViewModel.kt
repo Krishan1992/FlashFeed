@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.flashfeed.core.news.domain.model.Article
-import com.flashfeed.features.search.domain.usecase.GetSearchNewsUseCase
+import com.flashfeed.core.news.domain.usecase.GetNewsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +16,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val getSearchNewsUseCase: GetSearchNewsUseCase
+    private val getSearchNewsUseCase: GetNewsUseCase
 ) : ViewModel() {
 
     private val _pagedNews = MutableStateFlow<PagingData<Article>>(PagingData.empty())
