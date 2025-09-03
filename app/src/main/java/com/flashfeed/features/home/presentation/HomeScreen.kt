@@ -17,6 +17,7 @@ import androidx.paging.compose.itemKey
 import androidx.paging.LoadState
 import com.flashfeed.core.common.presentation.components.AppToolbar
 import com.flashfeed.core.common.presentation.theme.HeadlineSmallText
+import com.flashfeed.core.common.util.DebugLogger
 import com.flashfeed.features.home.presentation.components.NewsCard
 import com.flashfeed.core.news.domain.model.Article
 
@@ -24,7 +25,15 @@ import com.flashfeed.core.news.domain.model.Article
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
+    // Track recompositions for HomeScreen
+    DebugLogger.logRecomposition("HomeScreen")
+    
     val uiState by viewModel.uiState.collectAsState()
+    
+    // Log UI state changes
+    LaunchedEffect(uiState) {
+        DebugLogger.logStateChange("HomeScreen", "UIState", "previous", uiState)
+    }
     
     // Collect pagedNews from the ViewModel's Flow
     val lazyPagingItems: LazyPagingItems<Article> = 
@@ -47,8 +56,13 @@ fun HomeScreen(
             )
         }
     ) { innerPadding ->
+        // Track recompositions for main content area
+        DebugLogger.logRecomposition("HomeScreen_Content")
         when {
             uiState.showInitialLoading -> {
+                // Track recompositions for loading state
+                DebugLogger.logRecomposition("HomeScreen_Loading")
+                
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -59,6 +73,9 @@ fun HomeScreen(
                 }
             }
             uiState.showRefreshError -> {
+                // Track recompositions for error state
+                DebugLogger.logRecomposition("HomeScreen_Error")
+                
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -78,6 +95,9 @@ fun HomeScreen(
                 }
             }
             else -> {
+                // Track recompositions for news list
+                DebugLogger.logRecomposition("HomeScreen_NewsList")
+                
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
@@ -99,6 +119,9 @@ fun HomeScreen(
                     // Show loading indicator at the bottom when loading more items
                     if (uiState.isAppending) {
                         item {
+                            // Track recompositions for append loading
+                            DebugLogger.logRecomposition("HomeScreen_AppendLoading")
+                            
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -113,6 +136,9 @@ fun HomeScreen(
                     // Show append error if any
                     if (uiState.showAppendError) {
                         item {
+                            // Track recompositions for append error
+                            DebugLogger.logRecomposition("HomeScreen_AppendError")
+                            
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()

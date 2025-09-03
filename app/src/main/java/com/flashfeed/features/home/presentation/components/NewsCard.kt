@@ -10,10 +10,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.flashfeed.core.common.util.DebugLogger
 import com.flashfeed.core.news.domain.model.Article
 
 @Composable
 fun NewsCard(article: Article) {
+    DebugLogger.logRecomposition("NewsCard_Component for:- ${article.title}")
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
