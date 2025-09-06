@@ -7,6 +7,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.flashfeed.core.news.data.local.dao.ArticleDao
 import com.flashfeed.core.news.data.local.entity.ArticleEntity
+import com.flashfeed.features.bookmarks.data.local.dao.BookmarkDao
+import com.flashfeed.features.bookmarks.data.local.entity.BookmarkEntity
 import com.flashfeed.core.news.data.local.converter.Converters
 import dagger.Module
 import dagger.Provides
@@ -29,6 +31,7 @@ object DatabaseModule {
             NewsDatabase::class.java,
             "news_database"
         )
+        .addMigrations(DatabaseMigrations.MIGRATION_1_2)
         .fallbackToDestructiveMigration()
         .build()
     }
@@ -38,14 +41,21 @@ object DatabaseModule {
     fun provideArticleDao(database: NewsDatabase): ArticleDao {
         return database.articleDao()
     }
+
+    @Provides
+    @Singleton
+    fun provideBookmarkDao(database: NewsDatabase): BookmarkDao {
+        return database.bookmarkDao()
+    }
 }
 
 @Database(
-    entities = [ArticleEntity::class],
-    version = 1,
+    entities = [ArticleEntity::class, BookmarkEntity::class],
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
 abstract class NewsDatabase : RoomDatabase() {
     abstract fun articleDao(): ArticleDao
+    abstract fun bookmarkDao(): BookmarkDao
 }
