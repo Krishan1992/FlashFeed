@@ -23,5 +23,5 @@ data class BookmarkEntity(
     val imageUrl: String?,
     val publishedAt: String,
     val formattedDate: String,
-    val bookmarkedAt: Long = System.currentTimeMillis()
+    val bookmarkedAt: Long
 )
