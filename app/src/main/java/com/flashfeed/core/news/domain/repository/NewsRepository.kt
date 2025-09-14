@@ -14,4 +14,8 @@ interface NewsRepository {
     suspend fun isOfflineMode(): Boolean
     suspend fun getLastSyncTime(query: String): Long?
     suspend fun isDataFresh(query: String, maxAgeHours: Int = 1): Boolean
+    
+    // Bookmark state support methods
+    suspend fun getPagedNewsWithBookmarkState(query: String): Flow<PagingData<Article>>
+    suspend fun getNewsFromLocalWithBookmarkState(query: String): Result<List<Article>>
 }

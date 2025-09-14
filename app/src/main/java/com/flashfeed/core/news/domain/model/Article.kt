@@ -10,5 +10,6 @@ data class Article(
     val url: String,
     val imageUrl: String?,
     val publishedAt: String,
-    val formattedDate: String
+    val formattedDate: String,
+    val isBookmarked: Boolean = false
 )

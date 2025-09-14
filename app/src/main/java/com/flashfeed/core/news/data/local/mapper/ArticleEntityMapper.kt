@@ -14,7 +14,8 @@ fun ArticleEntity.toDomain(): Article {
         url = url,
         imageUrl = imageUrl,
         publishedAt = publishedAt,
-        formattedDate = formattedDate
+        formattedDate = formattedDate,
+        isBookmarked = false // Default to false, will be updated by repository
     )
 }
 

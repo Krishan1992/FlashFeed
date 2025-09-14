@@ -3,6 +3,7 @@ package com.flashfeed.core.news.data.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.map
 import com.flashfeed.core.news.data.paging.NewsPagingSource
 import com.flashfeed.core.news.data.remote.NewsApiService
 import com.flashfeed.core.news.data.strategy.HybridNewsStrategy
@@ -12,14 +13,17 @@ import com.flashfeed.core.news.domain.model.Article
 import com.flashfeed.core.news.data.local.dao.ArticleDao
 import com.flashfeed.core.news.data.local.mapper.toEntityList
 import com.flashfeed.core.news.data.local.mapper.toDomainList
+import com.flashfeed.features.bookmarks.domain.usecase.IsBookmarkedUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class NewsRepositoryImpl @Inject constructor(
     private val apiService: NewsApiService,
     private val articleDao: ArticleDao,
-    private val hybridNewsStrategy: HybridNewsStrategy
+    private val hybridNewsStrategy: HybridNewsStrategy,
+    private val isBookmarkedUseCase: IsBookmarkedUseCase
 ) : NewsRepository {
     
     override fun getPagedNews(query: String): Flow<PagingData<Article>> {
@@ -140,8 +144,44 @@ class NewsRepositoryImpl @Inject constructor(
             (currentTime - lastSync) < maxAgeMillis
         }
     }
+
+    // 🎯 NEW: Bookmark state support methods - Direct integration
+    override suspend fun getPagedNewsWithBookmarkState(query: String): Flow<PagingData<Article>> {
+        return getPagedNews(query).map { pagingData ->
+            pagingData.map { article ->
+                try {
+                    val isBookmarked = isBookmarkedUseCase(article.id)
+                    article.copy(isBookmarked = isBookmarked)
+                } catch (e: Exception) {
+                    // If bookmark check fails, return original article
+                    article
+                }
+            }
+        }
+    }
     
-    // �� NEW: Get real-time data updates from strategy
+    override suspend fun getNewsFromLocalWithBookmarkState(query: String): Result<List<Article>> {
+        return try {
+            val localArticles = getNewsFromLocal(query)
+            if (localArticles.isSuccess) {
+                val articlesWithBookmarkState = localArticles.getOrThrow().map { article ->
+                    try {
+                        val isBookmarked = isBookmarkedUseCase(article.id)
+                        article.copy(isBookmarked = isBookmarked)
+                    } catch (e: Exception) {
+                        article
+                    }
+                }
+                Result.success(articlesWithBookmarkState)
+            } else {
+                localArticles
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+    
+    // 🎯 NEW: Get real-time data updates from strategy
     fun getFreshDataUpdates() = hybridNewsStrategy.freshDataUpdates
     
     // 🎯 NEW: Check if page 1 data is fresh (strategy-specific)

@@ -16,7 +16,8 @@ fun DataArticle.toDomain(): DomainArticle {
         url = url,
         imageUrl = urlToImage,
         publishedAt = publishedAt,
-        formattedDate = formatDate(publishedAt)
+        formattedDate = formatDate(publishedAt),
+        isBookmarked = false // Default to false, will be updated by repository
     )
 }
 
