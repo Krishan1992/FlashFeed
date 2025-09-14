@@ -112,7 +112,12 @@ fun HomeScreen(
                     ) { index ->
                         val article = lazyPagingItems[index]
                         article?.let { 
-                            NewsCard(article = it)
+                            NewsCard(
+                                article = it,
+                                onBookmarkClick = { article ->
+                                    viewModel.toggleBookmark(article)
+                                }
+                            )
                         }
                     }
                     

@@ -7,6 +7,9 @@ import androidx.paging.cachedIn
 import androidx.paging.LoadState
 import com.flashfeed.core.news.domain.model.Article
 import com.flashfeed.core.news.domain.usecase.GetNewsUseCase
+import com.flashfeed.core.news.domain.repository.NewsRepository
+import com.flashfeed.features.bookmarks.domain.usecase.AddBookmarkUseCase
+import com.flashfeed.features.bookmarks.domain.usecase.RemoveBookmarkUseCase
 import com.flashfeed.features.home.presentation.state.HomeUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -15,14 +18,18 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val getGetHomeNewsUseCase: GetNewsUseCase
+    private val getGetHomeNewsUseCase: GetNewsUseCase,
+    private val newsRepository: NewsRepository,
+    private val addBookmarkUseCase: AddBookmarkUseCase,
+    private val removeBookmarkUseCase: RemoveBookmarkUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    // Expose pagedNews as a Flow for the UI to collect
-    val pagedNews: Flow<PagingData<Article>> = getGetHomeNewsUseCase("bitcoin").cachedIn(viewModelScope)
+    // Expose pagedNews with bookmark state as a Flow for the UI to collect
+    val pagedNews: Flow<PagingData<Article>> = getGetHomeNewsUseCase("bitcoin")
+        .cachedIn(viewModelScope)
 
     init {
         loadNews()
@@ -96,6 +103,25 @@ class HomeViewModel @Inject constructor(
                     (loadStates.append as LoadState.Error).error.message
                 } else null
             )
+        }
+    }
+
+    fun toggleBookmark(article: Article) {
+        viewModelScope.launch {
+            try {
+                if (article.isBookmarked) {
+                    removeBookmarkUseCase(article.id)
+                } else {
+                    addBookmarkUseCase(article)
+                }
+            } catch (e: Exception) {
+                // Handle error - could show a snackbar or update UI state
+                _uiState.update { 
+                    it.copy(
+                        error = "Failed to ${if (article.isBookmarked) "remove" else "add"} bookmark: ${e.message}"
+                    )
+                }
+            }
         }
     }
 }

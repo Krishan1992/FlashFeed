@@ -1,6 +1,9 @@
 package com.flashfeed.features.home.presentation.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,7 +17,10 @@ import com.flashfeed.core.common.util.DebugLogger
 import com.flashfeed.core.news.domain.model.Article
 
 @Composable
-fun NewsCard(article: Article) {
+fun NewsCard(
+    article: Article,
+    onBookmarkClick: (Article) -> Unit = {}
+) {
     DebugLogger.logRecomposition("NewsCard_Component for:- ${article.title}")
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -57,25 +63,53 @@ fun NewsCard(article: Article) {
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
-            // Article metadata
+            // Article metadata and bookmark button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                article.author?.let { author ->
+                // Left side: Author and date
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    article.author?.let { author ->
+                        Text(
+                            text = "By $author",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    
                     Text(
-                        text = "By $author",
+                        text = article.formattedDate,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 
-                Text(
-                    text = article.formattedDate,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                // Right side: Bookmark button
+                IconButton(
+                    onClick = { onBookmarkClick(article) }
+                ) {
+                    Icon(
+                        imageVector = if (article.isBookmarked) {
+                            Icons.Filled.Favorite
+                        } else {
+                            Icons.Filled.FavoriteBorder
+                        },
+                        contentDescription = if (article.isBookmarked) {
+                            "Remove from bookmarks"
+                        } else {
+                            "Add to bookmarks"
+                        },
+                        tint = if (article.isBookmarked) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
             }
         }
     }
@@ -96,7 +130,28 @@ fun NewsCardPreview() {
         url = "https://example.com/article",
         imageUrl = "https://imageio.forbes.com/specials-images/imageserve/68659b91bb13dae22592d671/0x0.jpg?format=jpg&height=400&width=400&fit=bounds",
         publishedAt = "2024-01-15T10:30:00Z",
-        formattedDate = "Jan 15, 2024"
+        formattedDate = "Jan 15, 2024",
+        isBookmarked = false
+    )
+    
+    NewsCard(article = sampleArticle)
+}
+
+@Preview(showBackground = true)
+@Composable
+fun NewsCardBookmarkedPreview() {
+    val sampleArticle = Article(
+        id = "2",
+        title = "Bookmarked Article: Future of Technology",
+        description = "This is a bookmarked article showing the filled bookmark icon.",
+        content = "The full article content would go here...",
+        author = "Jane Smith",
+        sourceName = "Wired",
+        url = "https://example.com/article2",
+        imageUrl = "https://imageio.forbes.com/specials-images/imageserve/68659b91bb13dae22592d671/0x0.jpg?format=jpg&height=400&width=400&fit=bounds",
+        publishedAt = "2024-01-16T14:20:00Z",
+        formattedDate = "Jan 16, 2024",
+        isBookmarked = true
     )
     
     NewsCard(article = sampleArticle)

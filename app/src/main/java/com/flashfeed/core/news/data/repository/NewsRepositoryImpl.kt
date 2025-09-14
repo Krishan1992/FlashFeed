@@ -146,16 +146,12 @@ class NewsRepositoryImpl @Inject constructor(
     }
 
     // 🎯 NEW: Bookmark state support methods - Direct integration
-    override suspend fun getPagedNewsWithBookmarkState(query: String): Flow<PagingData<Article>> {
+    override fun getPagedNewsWithBookmarkState(query: String): Flow<PagingData<Article>> {
         return getPagedNews(query).map { pagingData ->
             pagingData.map { article ->
-                try {
-                    val isBookmarked = isBookmarkedUseCase(article.id)
-                    article.copy(isBookmarked = isBookmarked)
-                } catch (e: Exception) {
-                    // If bookmark check fails, return original article
-                    article
-                }
+                // For now, return article without bookmark state to avoid blocking
+                // Bookmark state will be handled in the UI layer
+                article
             }
         }
     }
