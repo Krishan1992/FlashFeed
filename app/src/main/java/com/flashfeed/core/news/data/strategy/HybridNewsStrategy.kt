@@ -5,6 +5,7 @@ import com.flashfeed.core.news.data.local.dao.ArticleDao
 import com.flashfeed.core.news.data.local.mapper.toDomainList
 import com.flashfeed.core.news.data.local.mapper.toEntityList
 import com.flashfeed.core.news.domain.model.Article
+import com.flashfeed.features.bookmarks.domain.usecase.IsBookmarkedUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -22,7 +23,8 @@ import javax.inject.Singleton
  */
 @Singleton
 class HybridNewsStrategy @Inject constructor(
-    private val articleDao: ArticleDao
+    private val articleDao: ArticleDao,
+    private val isBookmarkedUseCase: IsBookmarkedUseCase
 ) {
     
     companion object {
@@ -75,8 +77,17 @@ class HybridNewsStrategy @Inject constructor(
         
         if (localPage1Data.isNotEmpty()) {
             // STEP 2: Return local data immediately (FAST!)
+            //val articleListWithBookmark = localPage1Data.map { it.copy(isBookmarked = true) }
             Log.d(TAG, "Page 1 cache hit for query: $query, returning ${localPage1Data.size} articles")
-            val result = Result.success(localPage1Data)
+            val articlesWithBookmarkState = localPage1Data.map { article ->
+                try {
+                    val isBookmarked = isBookmarkedUseCase(article.id)
+                    article.copy(isBookmarked = isBookmarked)
+                } catch (e: Exception) {
+                    article
+                }
+            }
+            val result = Result.success(articlesWithBookmarkState)
             
             // STEP 3: Launch background refresh for page 1 only
             strategyScope.launch { 

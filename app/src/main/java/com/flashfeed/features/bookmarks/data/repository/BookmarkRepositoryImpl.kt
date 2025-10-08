@@ -1,8 +1,12 @@
 package com.flashfeed.features.bookmarks.data.repository
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.flashfeed.features.bookmarks.data.local.dao.BookmarkDao
 import com.flashfeed.features.bookmarks.data.mapper.toBookmarkEntity
 import com.flashfeed.features.bookmarks.data.mapper.toDomain
+import com.flashfeed.features.bookmarks.data.paging.BookmarkPagingSource
 import com.flashfeed.features.bookmarks.domain.model.Bookmark
 import com.flashfeed.features.bookmarks.domain.repository.BookmarkRepository
 import com.flashfeed.core.news.domain.model.Article
@@ -37,6 +41,19 @@ class BookmarkRepositoryImpl @Inject constructor(
         return bookmarkDao.getAllBookmarks().map { entities ->
             entities.map { it.toDomain() }
         }
+    }
+
+    override fun getPagedBookmarks(): Flow<PagingData<Bookmark>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false,
+                prefetchDistance = 5
+            ),
+            pagingSourceFactory = {
+                BookmarkPagingSource(bookmarkDao)
+            }
+        ).flow
     }
 
     override suspend fun isBookmarked(articleId: String): Boolean {
