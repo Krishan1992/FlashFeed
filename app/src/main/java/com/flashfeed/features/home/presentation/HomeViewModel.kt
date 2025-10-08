@@ -4,11 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.map
 import androidx.paging.LoadState
 import com.flashfeed.core.news.domain.model.Article
 import com.flashfeed.core.news.domain.usecase.GetNewsUseCase
 import com.flashfeed.core.news.domain.repository.NewsRepository
 import com.flashfeed.features.bookmarks.domain.usecase.AddBookmarkUseCase
+import com.flashfeed.features.bookmarks.domain.usecase.IsBookmarkedUseCase
 import com.flashfeed.features.bookmarks.domain.usecase.RemoveBookmarkUseCase
 import com.flashfeed.features.home.presentation.state.HomeUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,19 +23,37 @@ class HomeViewModel @Inject constructor(
     private val getGetHomeNewsUseCase: GetNewsUseCase,
     private val newsRepository: NewsRepository,
     private val addBookmarkUseCase: AddBookmarkUseCase,
-    private val removeBookmarkUseCase: RemoveBookmarkUseCase
+    private val removeBookmarkUseCase: RemoveBookmarkUseCase,
+    private val isBookmarkedUseCase: IsBookmarkedUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    // Expose pagedNews with bookmark state as a Flow for the UI to collect
+    // Track ONLY manual bookmark toggles with their target state (articleId -> isBookmarked)
+    // Empty map means no toggles, so articles keep their DB state
+    private val _toggledBookmarks = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+
+    // Expose pagedNews with reactive bookmark state for toggles
     val pagedNews: Flow<PagingData<Article>> = getGetHomeNewsUseCase("bitcoin")
         .cachedIn(viewModelScope)
+        .combine(_toggledBookmarks) { pagingData, toggledBookmarks ->
+            // Map through paging data and update ONLY manually toggled articles
+            pagingData.map { article ->
+                // Check if this article was manually toggled
+                val toggledState = toggledBookmarks[article.id]
+                if (toggledState != null) {
+                    // This article was toggled, use the toggled state
+                    article.copy(isBookmarked = toggledState)
+                } else {
+                    // Keep original bookmark state from DB
+                    article
+                }
+            }
+        }
 
     init {
         loadNews()
-        observePagingState()
     }
 
     private fun loadNews() {
@@ -50,14 +70,6 @@ class HomeViewModel @Inject constructor(
                         isInitialLoading = false
                     )
                 }
-            }
-        }
-    }
-
-    private fun observePagingState() {
-        viewModelScope.launch {
-            pagedNews.collect { pagingData ->
-                _uiState.update { it.copy(pagedNews = pagingData) }
             }
         }
     }
@@ -92,11 +104,16 @@ class HomeViewModel @Inject constructor(
 
     fun updateLoadStates(loadStates: LoadStates) {
         _uiState.update { currentState ->
+            val isRefreshLoading = loadStates.refresh is LoadState.Loading
+            val isRefreshNotLoading = loadStates.refresh is LoadState.NotLoading
+            val isRefreshError = loadStates.refresh is LoadState.Error
+            
             currentState.copy(
-                isInitialLoading = loadStates.refresh is LoadState.Loading && currentState.pagedNews == PagingData.empty<Article>(),
-                isRefreshing = loadStates.refresh is LoadState.Loading && currentState.pagedNews != PagingData.empty<Article>(),
+                isInitialLoading = isRefreshLoading && !currentState.hasData,
+                isRefreshing = isRefreshLoading && currentState.hasData,
                 isAppending = loadStates.append is LoadState.Loading,
-                refreshError = if (loadStates.refresh is LoadState.Error) {
+                hasData = currentState.hasData || isRefreshNotLoading,
+                refreshError = if (isRefreshError) {
                     (loadStates.refresh as LoadState.Error).error.message
                 } else null,
                 appendError = if (loadStates.append is LoadState.Error) {
@@ -109,11 +126,16 @@ class HomeViewModel @Inject constructor(
     fun toggleBookmark(article: Article) {
         viewModelScope.launch {
             try {
+                val newBookmarkState = !article.isBookmarked
+                
                 if (article.isBookmarked) {
                     removeBookmarkUseCase(article.id)
                 } else {
                     addBookmarkUseCase(article)
                 }
+                
+                // Track this toggle with the new target state
+                _toggledBookmarks.update { it + (article.id to newBookmarkState) }
             } catch (e: Exception) {
                 // Handle error - could show a snackbar or update UI state
                 _uiState.update { 

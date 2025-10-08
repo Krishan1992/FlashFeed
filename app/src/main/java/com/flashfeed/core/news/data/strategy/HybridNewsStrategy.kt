@@ -76,17 +76,19 @@ class HybridNewsStrategy @Inject constructor(
         val localPage1Data = getLocalPage1Data(query, pageSize)
         
         if (localPage1Data.isNotEmpty()) {
-            // STEP 2: Return local data immediately (FAST!)
-            //val articleListWithBookmark = localPage1Data.map { it.copy(isBookmarked = true) }
+            // STEP 2: Return local data with bookmark state (FAST!)
             Log.d(TAG, "Page 1 cache hit for query: $query, returning ${localPage1Data.size} articles")
+            
+            // Check bookmark state for each article
             val articlesWithBookmarkState = localPage1Data.map { article ->
-                try {
-                    val isBookmarked = isBookmarkedUseCase(article.id)
-                    article.copy(isBookmarked = isBookmarked)
+                val isBookmarked = try {
+                    isBookmarkedUseCase(article.id)
                 } catch (e: Exception) {
-                    article
+                    false
                 }
+                article.copy(isBookmarked = isBookmarked)
             }
+            
             val result = Result.success(articlesWithBookmarkState)
             
             // STEP 3: Launch background refresh for page 1 only
@@ -100,8 +102,19 @@ class HybridNewsStrategy @Inject constructor(
         // STEP 4: No local data, fetch from network and cache
         Log.d(TAG, "Page 1 cache miss for query: $query, fetching from network")
         val networkArticles = networkCall()
+        
+        // Check bookmark state for network articles
+        val networkArticlesWithBookmarks = networkArticles.map { article ->
+            val isBookmarked = try {
+                isBookmarkedUseCase(article.id)
+            } catch (e: Exception) {
+                false
+            }
+            article.copy(isBookmarked = isBookmarked)
+        }
+        
         savePage1ToLocal(query, networkArticles)
-        return Result.success(networkArticles)
+        return Result.success(networkArticlesWithBookmarks)
     }
     
     /**
@@ -117,8 +130,19 @@ class HybridNewsStrategy @Inject constructor(
         Log.d(TAG, "Page $page requested for query: $query, direct network call")
         return try {
             val networkArticles = networkCall()
+            
+            // Check bookmark state for page 2+ articles
+            val articlesWithBookmarks = networkArticles.map { article ->
+                val isBookmarked = try {
+                    isBookmarkedUseCase(article.id)
+                } catch (e: Exception) {
+                    false
+                }
+                article.copy(isBookmarked = isBookmarked)
+            }
+            
             // ❌ NO SAVING TO LOCAL DB for pages > 1
-            Result.success(networkArticles)
+            Result.success(articlesWithBookmarks)
         } catch (e: Exception) {
             Log.e(TAG, "Network call failed for page $page: ${e.message}", e)
             Result.failure(e)

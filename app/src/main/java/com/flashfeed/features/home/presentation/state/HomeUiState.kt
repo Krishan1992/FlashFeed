@@ -1,12 +1,9 @@
 package com.flashfeed.features.home.presentation.state
 
-import androidx.paging.PagingData
-import com.flashfeed.core.news.domain.model.Article
-
 data class HomeUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
-    val pagedNews: PagingData<Article> = PagingData.empty(),
+    val hasData: Boolean = false,
     val isInitialLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val isAppending: Boolean = false,
@@ -17,13 +14,13 @@ data class HomeUiState(
         get() = error != null || refreshError != null || appendError != null
     
     val showInitialLoading: Boolean
-        get() = isInitialLoading && pagedNews == PagingData.empty<Article>()
+        get() = isInitialLoading && !hasData
     
     val showContent: Boolean
-        get() = !isInitialLoading || pagedNews != PagingData.empty<Article>()
+        get() = !isInitialLoading || hasData
     
     val showRefreshError: Boolean
-        get() = refreshError != null && pagedNews == PagingData.empty<Article>()
+        get() = refreshError != null && !hasData
     
     val showAppendError: Boolean
         get() = appendError != null
