@@ -1,5 +1,6 @@
 package com.flashfeed.features.bookmarks.data.local.dao
 
+import androidx.paging.PagingSource
 import androidx.room.*
 import com.flashfeed.features.bookmarks.data.local.entity.BookmarkEntity
 import kotlinx.coroutines.flow.Flow
@@ -35,7 +36,11 @@ interface BookmarkDao {
     @Query("DELETE FROM bookmarks")
     suspend fun deleteAllBookmarks()
     
-    // Get bookmarks with pagination support
+    // Get bookmarks with pagination support (manual)
     @Query("SELECT * FROM bookmarks ORDER BY bookmarkedAt DESC LIMIT :limit OFFSET :offset")
     suspend fun getBookmarksPaged(limit: Int, offset: Int): List<BookmarkEntity>
+    
+    // Get bookmarks with Room's native PagingSource (auto-invalidates on DB changes)
+    @Query("SELECT * FROM bookmarks ORDER BY bookmarkedAt DESC")
+    fun getBookmarksPagingSource(): PagingSource<Int, BookmarkEntity>
 }

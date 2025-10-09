@@ -3,10 +3,10 @@ package com.flashfeed.features.bookmarks.data.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.map
 import com.flashfeed.features.bookmarks.data.local.dao.BookmarkDao
 import com.flashfeed.features.bookmarks.data.mapper.toBookmarkEntity
 import com.flashfeed.features.bookmarks.data.mapper.toDomain
-import com.flashfeed.features.bookmarks.data.paging.BookmarkPagingSource
 import com.flashfeed.features.bookmarks.domain.model.Bookmark
 import com.flashfeed.features.bookmarks.domain.repository.BookmarkRepository
 import com.flashfeed.core.news.domain.model.Article
@@ -51,9 +51,13 @@ class BookmarkRepositoryImpl @Inject constructor(
                 prefetchDistance = 5
             ),
             pagingSourceFactory = {
-                BookmarkPagingSource(bookmarkDao)
+                // Use Room's native PagingSource - it auto-invalidates on DB changes
+                bookmarkDao.getBookmarksPagingSource()
             }
-        ).flow
+        ).flow.map { pagingData ->
+            // Map each BookmarkEntity to Bookmark domain model
+            pagingData.map { entity -> entity.toDomain() }
+        }
     }
 
     override suspend fun isBookmarked(articleId: String): Boolean {
