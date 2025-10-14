@@ -12,6 +12,8 @@ import com.flashfeed.core.news.domain.repository.NewsRepository
 import com.flashfeed.features.bookmarks.domain.usecase.AddBookmarkUseCase
 import com.flashfeed.features.bookmarks.domain.usecase.IsBookmarkedUseCase
 import com.flashfeed.features.bookmarks.domain.usecase.RemoveBookmarkUseCase
+import com.flashfeed.features.bookmarks.domain.manager.BookmarkStateManager
+import com.flashfeed.features.bookmarks.domain.manager.BookmarkChange
 import com.flashfeed.features.home.presentation.state.HomeUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -24,7 +26,8 @@ class HomeViewModel @Inject constructor(
     private val newsRepository: NewsRepository,
     private val addBookmarkUseCase: AddBookmarkUseCase,
     private val removeBookmarkUseCase: RemoveBookmarkUseCase,
-    private val isBookmarkedUseCase: IsBookmarkedUseCase
+    private val isBookmarkedUseCase: IsBookmarkedUseCase,
+    private val bookmarkStateManager: BookmarkStateManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -54,6 +57,33 @@ class HomeViewModel @Inject constructor(
 
     init {
         loadNews()
+        observeBookmarkChanges()
+    }
+    
+    /**
+     * Listen to bookmark changes from other screens (e.g., BookmarkScreen)
+     * and update the local toggledBookmarks map accordingly
+     */
+    private fun observeBookmarkChanges() {
+        viewModelScope.launch {
+            bookmarkStateManager.bookmarkChanges.collect { change ->
+                when (change) {
+                    is BookmarkChange.Added -> {
+                        // Update the toggled bookmarks map to show as bookmarked
+                        _toggledBookmarks.update { it + (change.articleId to true) }
+                    }
+                    is BookmarkChange.Removed -> {
+                        // Update the toggled bookmarks map to show as not bookmarked
+                        _toggledBookmarks.update { it + (change.articleId to false) }
+                    }
+                    is BookmarkChange.AllCleared -> {
+                        // Clear all bookmarks from the map (set all to false)
+                        // Or we can just clear the map and let DB state take over
+                        _toggledBookmarks.value = emptyMap()
+                    }
+                }
+            }
+        }
     }
 
     private fun loadNews() {
@@ -130,8 +160,12 @@ class HomeViewModel @Inject constructor(
                 
                 if (article.isBookmarked) {
                     removeBookmarkUseCase(article.id)
+                    // Notify other screens about bookmark removal
+                    bookmarkStateManager.notifyBookmarkRemoved(article.id)
                 } else {
                     addBookmarkUseCase(article)
+                    // Notify other screens about bookmark addition
+                    bookmarkStateManager.notifyBookmarkAdded(article.id)
                 }
                 
                 // Track this toggle with the new target state

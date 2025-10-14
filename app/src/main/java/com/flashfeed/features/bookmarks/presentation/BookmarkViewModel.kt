@@ -7,6 +7,7 @@ import androidx.paging.cachedIn
 import com.flashfeed.features.bookmarks.domain.model.Bookmark
 import com.flashfeed.features.bookmarks.domain.usecase.GetPagedBookmarksUseCase
 import com.flashfeed.features.bookmarks.domain.usecase.RemoveBookmarkUseCase
+import com.flashfeed.features.bookmarks.domain.manager.BookmarkStateManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +19,8 @@ import javax.inject.Inject
 @HiltViewModel
 class BookmarkViewModel @Inject constructor(
     private val getPagedBookmarksUseCase: GetPagedBookmarksUseCase,
-    private val removeBookmarkUseCase: RemoveBookmarkUseCase
+    private val removeBookmarkUseCase: RemoveBookmarkUseCase,
+    private val bookmarkStateManager: BookmarkStateManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BookmarkUiState())
@@ -34,6 +36,8 @@ class BookmarkViewModel @Inject constructor(
             removeBookmarkUseCase(articleId)
                 .onSuccess {
                     _uiState.value = _uiState.value.copy(isLoading = false)
+                    // Notify other screens (e.g., HomeScreen) that bookmark was removed
+                    bookmarkStateManager.notifyBookmarkRemoved(articleId)
                 }
                 .onFailure { exception ->
                     _uiState.value = _uiState.value.copy(
