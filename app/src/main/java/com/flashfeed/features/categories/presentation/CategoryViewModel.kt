@@ -2,65 +2,64 @@ package com.flashfeed.features.categories.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
-import com.flashfeed.core.news.domain.model.Article
-import com.flashfeed.core.news.domain.usecase.GetNewsUseCase
+import com.flashfeed.core.common.util.DebugLogger
+import com.flashfeed.features.categories.domain.model.Category
+import com.flashfeed.features.categories.presentation.state.CategoryUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class CategoryViewModel @Inject constructor(
-    private val getCategoryNewsUseCase: GetNewsUseCase
+    // We can inject use cases here when needed for category management
 ) : ViewModel() {
-
-    private val _pagedNews = MutableStateFlow<PagingData<Article>>(PagingData.empty())
-    val pagedNews: StateFlow<PagingData<Article>> = _pagedNews.asStateFlow()
 
     private val _uiState = MutableStateFlow(CategoryUiState())
     val uiState: StateFlow<CategoryUiState> = _uiState.asStateFlow()
 
-    fun loadCategoryNews(category: String) {
+    init {
+        loadCategories()
+    }
+
+    private fun loadCategories() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            _uiState.update { it.copy(isLoading = true, error = null) }
             
             try {
-                if (category.isNotBlank()) {
-                    val pagedData = getCategoryNewsUseCase(category).cachedIn(viewModelScope)
-                   // _pagedNews.value = pagedData.first()
-                    _uiState.value = _uiState.value.copy(
+                // Load default categories
+                val categories = Category.getDefaultCategories()
+                
+                _uiState.update { 
+                    it.copy(
                         isLoading = false,
-                        error = null,
-                        currentCategory = category
-                    )
-                } else {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = "Invalid category"
+                        categories = categories,
+                        error = null
                     )
                 }
+                
+                DebugLogger.d("CategoryViewModel", "Loaded ${categories.size} categories")
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    error = e.message ?: "Failed to load category news"
-                )
+                _uiState.update { 
+                    it.copy(
+                        isLoading = false,
+                        error = e.message ?: "Failed to load categories"
+                    )
+                }
             }
         }
     }
 
-    fun refreshCategoryNews() {
-        uiState.value.currentCategory?.let { category ->
-            loadCategoryNews(category)
-        }
+    fun selectCategory(category: Category) {
+        _uiState.update { it.copy(selectedCategory = category) }
+        DebugLogger.d("CategoryViewModel", "Selected category: ${category.name}")
+        // TODO: Navigate to category news screen
+    }
+
+    fun refreshCategories() {
+        loadCategories()
     }
 }
-
-data class CategoryUiState(
-    val isLoading: Boolean = false,
-    val error: String? = null,
-    val currentCategory: String? = null
-)
