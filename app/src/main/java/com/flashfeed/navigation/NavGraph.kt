@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.flashfeed.features.bookmarks.presentation.navigation.bookmarkGraph
 import com.flashfeed.features.categories.presentation.navigation.categoryGraph
+import com.flashfeed.features.categorynews.presentation.navigation.categoryNewsScreen
 import com.flashfeed.features.home.presentation.navigation.homeGraph
 import com.flashfeed.features.home.presentation.navigation.HomeRoutes
 import com.flashfeed.features.search.presentation.navigation.searchGraph
@@ -22,5 +23,10 @@ fun NavGraph(navController: NavHostController, modifier: Modifier = Modifier) {
         categoryGraph(navController)
         searchGraph(navController)
         bookmarkGraph(navController)
+        
+        // Category News Screen - accessible from any graph
+        categoryNewsScreen(
+            onBackClick = { navController.popBackStack() }
+        )
     }
 }

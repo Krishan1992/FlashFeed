@@ -22,6 +22,7 @@ import com.flashfeed.features.categories.presentation.components.CategoryCard
 
 @Composable
 fun CategoryScreen(
+    onCategoryClick: (Category) -> Unit = {},
     viewModel: CategoryViewModel = hiltViewModel()
 ) {
     // Track recompositions for CategoryScreen
@@ -98,14 +99,12 @@ fun CategoryScreen(
                         items = uiState.categories,
                         key = { category -> category.id }
                     ) { category ->
-                        // Remember the callback to prevent recomposition of CategoryCard
-                        val onCategoryClick = remember<(Category) -> Unit> {
-                            { selectedCategory -> viewModel.selectCategory(selectedCategory) }
-                        }
-                        
                         CategoryCard(
                             category = category,
-                            onCategoryClick = onCategoryClick
+                            onCategoryClick = { selectedCategory -> 
+                                viewModel.selectCategory(selectedCategory)
+                                onCategoryClick(selectedCategory)
+                            }
                         )
                     }
                 }

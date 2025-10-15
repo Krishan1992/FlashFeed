@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import com.flashfeed.features.categories.presentation.CategoryScreen
+import com.flashfeed.features.categorynews.presentation.navigation.navigateToCategoryNews
 
 object CategoryRoutes {
     const val CATEGORY = "category"
@@ -18,7 +19,14 @@ fun NavGraphBuilder.categoryGraph(navController: NavHostController) {
         route = CategoryRoutes.CATEGORY_GRAPH
     ) {
         composable(CategoryRoutes.CATEGORY) {
-            CategoryScreen()
+            CategoryScreen(
+                onCategoryClick = { category ->
+                    navController.navigateToCategoryNews(
+                        categoryName = category.name,
+                        categoryQuery = category.query
+                    )
+                }
+            )
         }
     }
 }
